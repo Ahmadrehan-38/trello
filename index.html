@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trello Clone</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Team workspace</p>
+          <h1>Trello Clone</h1>
+        </div>
+        <button id="resetBoardBtn" class="ghost-btn">Reset board</button>
+      </header>
+
+      <main class="board">
+        <section class="column" data-column="todo">
+          <div class="column-header">
+            <h2>To Do</h2>
+            <span class="count" id="todo-count">0</span>
+          </div>
+          <form class="add-card-form" data-column="todo">
+            <input type="text" name="title" placeholder="Add a task..." maxlength="60" required />
+            <button type="submit">+ Add</button>
+          </form>
+          <div class="card-list" id="todo-list"></div>
+        </section>
+
+        <section class="column" data-column="progress">
+          <div class="column-header">
+            <h2>In Progress</h2>
+            <span class="count" id="progress-count">0</span>
+          </div>
+          <form class="add-card-form" data-column="progress">
+            <input type="text" name="title" placeholder="Add a task..." maxlength="60" required />
+            <button type="submit">+ Add</button>
+          </form>
+          <div class="card-list" id="progress-list"></div>
+        </section>
+
+        <section class="column" data-column="done">
+          <div class="column-header">
+            <h2>Done</h2>
+            <span class="count" id="done-count">0</span>
+          </div>
+          <form class="add-card-form" data-column="done">
+            <input type="text" name="title" placeholder="Add a task..." maxlength="60" required />
+            <button type="submit">+ Add</button>
+          </form>
+          <div class="card-list" id="done-list"></div>
+        </section>
+      </main>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
