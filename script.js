@@ -1,170 +1,97 @@
-const STORAGE_KEY = "trello-clone-board";
+const input = document.getElementById("taskInput");
+const addBtn = document.getElementById("addTask");
 
-const defaultBoard = {
-  todo: [
-    { id: crypto.randomUUID(), title: "Draft sprint plan" },
-    { id: crypto.randomUUID(), title: "Review design mockups" }
-  ],
-  progress: [
-    { id: crypto.randomUUID(), title: "Build landing page" }
-  ],
-  done: [
-    { id: crypto.randomUUID(), title: "Set up project structure" }
-  ]
-};
+const todo = document.getElementById("todo");
+const progress = document.getElementById("progress");
+const done = document.getElementById("done");
 
-let board = loadBoard();
-let draggedCard = null;
-let draggedFromColumn = null;
+addBtn.addEventListener("click", addTask);
 
-function loadBoard() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? JSON.parse(saved) : defaultBoard;
-  } catch {
-    return defaultBoard;
-  }
+function addTask() {
+
+    const text = input.value.trim();
+
+    if(text === "") return;
+
+    const card = createCard(text);
+
+    todo.appendChild(card);
+
+    input.value = "";
+
 }
 
-function saveBoard() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(board));
-}
+function createCard(text){
 
-function createCard(card, columnId) {
-  const article = document.createElement("article");
-  article.className = "card";
-  article.draggable = true;
-  article.dataset.id = card.id;
-  article.innerHTML = `
-    <span class="card-text">${escapeHtml(card.title)}</span>
-    <button class="delete-btn" aria-label="Delete task" data-id="${card.id}">×</button>
-  `;
+    const card = document.createElement("div");
+    card.className = "card";
 
-  article.addEventListener("dragstart", () => {
-    draggedCard = card.id;
-    draggedFromColumn = columnId;
-    article.classList.add("dragging");
-  });
+    const p = document.createElement("p");
+    p.innerText = text;
 
-  article.addEventListener("dragend", () => {
-    article.classList.remove("dragging");
-    document.querySelectorAll(".card-list").forEach((list) => list.classList.remove("drag-over"));
-  });
+    const actions = document.createElement("div");
+    actions.className = "actions";
 
-  return article;
-}
+    const edit = document.createElement("button");
+    edit.innerText = "Edit";
 
-function escapeHtml(value) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
+    const del = document.createElement("button");
+    del.innerText = "Delete";
 
-function render() {
-  const columns = ["todo", "progress", "done"];
+    const left = document.createElement("button");
+    left.innerText = "←";
 
-  columns.forEach((columnId) => {
-    const list = document.getElementById(`${columnId}-list`);
-    const cards = board[columnId] || [];
-    const count = document.getElementById(`${columnId}-count`);
+    const right = document.createElement("button");
+    right.innerText = "→";
 
-    list.innerHTML = "";
-    count.textContent = cards.length;
+    edit.addEventListener("click", ()=>{
 
-    if (!cards.length) {
-      const empty = document.createElement("div");
-      empty.className = "empty-state";
-      empty.textContent = "Drop a task here";
-      list.appendChild(empty);
-      return;
-    }
+        const newText = prompt("Edit Task", p.innerText);
 
-    cards.forEach((card) => list.appendChild(createCard(card, columnId)));
-  });
+        if(newText){
+            p.innerText = newText;
+        }
 
-  saveBoard();
-}
-
-function addCard(columnId, title) {
-  const trimmed = title.trim();
-  if (!trimmed) return;
-
-  board[columnId].push({ id: crypto.randomUUID(), title: trimmed });
-  render();
-}
-
-function moveCard(cardId, targetColumn) {
-  const sourceColumn = draggedFromColumn;
-  if (!sourceColumn || !cardId || sourceColumn === targetColumn) {
-    return;
-  }
-
-  const fromList = board[sourceColumn];
-  const toList = board[targetColumn];
-  const cardIndex = fromList.findIndex((card) => card.id === cardId);
-
-  if (cardIndex === -1) return;
-
-  const [movedCard] = fromList.splice(cardIndex, 1);
-  toList.push(movedCard);
-  render();
-}
-
-function attachEvents() {
-  document.querySelectorAll(".add-card-form").forEach((form) => {
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const columnId = form.dataset.column;
-      const input = form.querySelector("input");
-      addCard(columnId, input.value);
-      input.value = "";
-    });
-  });
-
-  document.querySelectorAll(".card-list").forEach((list) => {
-    list.addEventListener("dragover", (event) => {
-      event.preventDefault();
-      list.classList.add("drag-over");
     });
 
-    list.addEventListener("dragleave", () => {
-      list.classList.remove("drag-over");
+    del.addEventListener("click", ()=>{
+
+        card.remove();
+
     });
 
-    list.addEventListener("drop", (event) => {
-      event.preventDefault();
-      const columnId = list.id.replace("-list", "");
-      if (draggedCard) {
-        moveCard(draggedCard, columnId);
-        draggedCard = null;
-        draggedFromColumn = null;
-      }
-      list.classList.remove("drag-over");
+    left.addEventListener("click", ()=>{
+
+        if(card.parentElement.id==="progress"){
+            todo.appendChild(card);
+        }
+
+        else if(card.parentElement.id==="done"){
+            progress.appendChild(card);
+        }
+
     });
-  });
 
-  document.addEventListener("click", (event) => {
-    const target = event.target;
-    if (!(target instanceof HTMLElement)) return;
+    right.addEventListener("click", ()=>{
 
-    if (target.classList.contains("delete-btn")) {
-      const cardId = target.dataset.id;
-      const columnId = target.closest(".column")?.dataset.column;
-      if (!columnId) return;
+        if(card.parentElement.id==="todo"){
+            progress.appendChild(card);
+        }
 
-      board[columnId] = board[columnId].filter((card) => card.id !== cardId);
-      render();
-    }
-  });
+        else if(card.parentElement.id==="progress"){
+            done.appendChild(card);
+        }
 
-  document.getElementById("resetBoardBtn").addEventListener("click", () => {
-    board = JSON.parse(JSON.stringify(defaultBoard));
-    render();
-  });
+    });
+
+    actions.appendChild(edit);
+    actions.appendChild(del);
+    actions.appendChild(left);
+    actions.appendChild(right);
+
+    card.appendChild(p);
+    card.appendChild(actions);
+
+    return card;
+
 }
-
-attachEvents();
-render();
